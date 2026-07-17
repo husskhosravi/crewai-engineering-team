@@ -28,7 +28,6 @@ This project moves past single-agent demos into a genuinely collaborative crew: 
 - [Technical highlights](#-technical-highlights)
 - [Project structure](#-project-structure)
 - [What I learnt](#-what-i-learnt)
-- [Troubleshooting notes](#-troubleshooting-notes)
 
 ---
 
