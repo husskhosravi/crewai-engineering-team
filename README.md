@@ -10,7 +10,7 @@
   <img alt="MCP" src="https://img.shields.io/badge/MCP-Context7-6E56CF">
 </p>
 
-Built as **Week 3** of an Agentic AI course, this project moves past single-agent demos into a genuinely collaborative crew: four specialised agents, a shared sandbox, task-to-task context passing, live documentation lookups over MCP, and Docker-isolated code execution.
+This project moves past single-agent demos into a genuinely collaborative crew: four specialised agents, a shared sandbox, task-to-task context passing, live documentation lookups over MCP, and Docker-isolated code execution.
 
 ![The Gradio UI the crew built — Trading Simulation Account Management, Reports tab](assets/trading-simulation.png)
 
@@ -189,9 +189,7 @@ engineering_team/
 ├── README.md
 ├── pyproject.toml               # uv workspace; declares the sandbox as a member
 ├── assets/
-│   └── trading-simulation.png   # screenshot of the running Gradio app
-├── knowledge/
-│   └── user_preference.txt
+│   └── trading-simulation.png   # screenshot of the running Gradio appknowledge/
 ├── src/engineering_team/
 │   ├── main.py                  # entry point + the requirements brief
 │   ├── crew.py                  # agent, task & crew wiring (@CrewBase)
@@ -220,44 +218,3 @@ engineering_team/
 - **Framework-level debugging** — reading CrewAI internals and writing a targeted monkey-patch instead of waiting for an upstream fix.
 - **The realities of agentic output** — from managing API cost across many calls to handling quirks in generated code (see below).
 
----
-
-## 🧰 Troubleshooting notes
-
-Real issues I hit and fixed while getting this running — kept here because the debugging *was* the learning:
-
-<details>
-<summary><b>Windows: "Access is denied (os error 5)" during sandbox reset</b></summary>
-
-`reset_sandbox()` deletes and recreates the sandbox `.venv`. On Windows this fails if a stray `python.exe`/`uv.exe` process, an open editor/terminal, antivirus, or **OneDrive sync** is holding a file handle. Fixes: close terminals/IDE tabs on the folder, kill stray processes, and — most reliably — move the project **out of any OneDrive-synced path** (e.g. to `C:\Dev\`).
-</details>
-
-<details>
-<summary><b>UnicodeDecodeError / "Non-UTF-8 code starting with '\x97'" when running the generated app</b></summary>
-
-The coding agent sometimes emits typographic characters (em dashes, curly quotes) that get saved as Windows-1252 rather than UTF-8, so Python refuses to parse the file. Fix: replace them with plain ASCII, or ensure the file-writing path uses `encoding="utf-8"`. A one-shot clean-up:
-
-```powershell
-$c = Get-Content app.py -Raw -Encoding UTF8
-$c = $c -replace '[\x97\u2014\uFFFD]', '-'
-Set-Content app.py -Value $c -Encoding UTF8
-```
-</details>
-
-<details>
-<summary><b>"Template variable 'current_date' not found in inputs dictionary"</b></summary>
-
-CrewAI interpolates every `{placeholder}` in your YAML against the `inputs` dict passed to `kickoff()`. If a task references `{current_date}` but you don't supply it, you get this error. Fix: add every placeholder the YAML uses to the `inputs` dict in `main.py`.
-</details>
-
-<details>
-<summary><b>Context7 MCP tools unreachable (hyphenated names)</b></summary>
-
-A CrewAI 1.14.4 bug sends *sanitised* tool names back to the server, breaking any tool with a hyphen (e.g. `resolve-library-id`). Fixed with [`patch.py`](src/engineering_team/patch.py), imported at the top of `main.py`. Re-verify on any CrewAI upgrade.
-</details>
-
----
-
-<p align="center"><i>Week 3 of my Agentic AI journey — from single agents to a coordinated, tool-using, self-testing engineering crew.</i></p>
-
-<p align="center">Built by <a href="https://github.com/husskhosravi">@husskhosravi</a></p>
